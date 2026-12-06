@@ -1,0 +1,151 @@
+```markdown
+# SGP — Sistema de Gestão de Processos
+
+Aplicação web full-stack desenvolvida em **Java (Spring Boot)** e **JavaScript puro** para gestão de empresas clientes, portfólio de projetos, cronogramas em **Gráfico de Gantt** e controle de tarefas com dependências. O projeto conta com autenticação baseada em sessão e múltiplas camadas de proteção contra vulnerabilidades comuns da web (OWASP Top 10).
+
+---
+
+## Funcionalidades
+
+* **Dashboard Gerencial:** indicadores em tempo real (total de projetos, em andamento, atrasados e orçamento total previsto) e tabela de projetos recentes com acesso rápido ao workspace.
+* **Gestão de Empresas:** cadastro, listagem, edição e exclusão de empresas clientes e seus contatos gerenciais e operacionais.
+* **Gestão de Projetos:** controle completo de projetos vinculados a empresas, incluindo programa, status, percentual de conclusão, datas previstas e reais, custos, valor de consultoria, metodologia, equipe alocada e observações.
+* **Workspace do Projeto e Gráfico de Gantt:**
+  * Visualização consolidada de KPIs e edição protegida dos dados do projeto.
+  * Gerenciamento de tarefas em modal com vínculo de dependências entre atividades do mesmo projeto.
+  * Cronograma visual interativo com **Frappe Gantt** e alternância de zoom (*Horas, Dia, Semana e Mês*).
+* **Autenticação:** tela de login dedicada e encerramento de sessão seguro.
+
+---
+
+## Tecnologias Utilizadas
+
+| Camada | Tecnologias |
+| :--- | :--- |
+| **Backend** | Java 17+, Spring Boot, Spring Data JPA, Spring Security, Bean Validation (`jakarta.validation`) |
+| **Banco de Dados** | PostgreSQL |
+| **Frontend** | HTML5, CSS3, JavaScript (ES6+ / Fetch API), Frappe Gantt `0.6.1`, Google Material Symbols |
+| **Build & Dependências** | Apache Maven |
+
+---
+
+## Arquitetura de Segurança
+
+O sistema foi estruturado com defesa em profundidade entre frontend, API e banco de dados:
+
+* **Autenticação e Controle de Acesso:** todas as rotas da API e páginas internas exigem autenticação via Spring Security, com senhas codificadas em **BCrypt** e credenciais externalizadas por variáveis de ambiente (`SGP_USER` e `SGP_PASSWORD`).
+* **Proteção de Sessão e Anti-CSRF:** cookies configurados com `HttpOnly` e `SameSite=Strict`, migração automática de ID de sessão no login (`migrateSession`) e proteção CSRF via `XSRF-TOKEN` enviado automaticamente no cabeçalho `X-XSRF-TOKEN` em requisições de escrita (`POST`, `PUT`, `DELETE`, `PATCH`).
+* **Prevenção contra Stored XSS:** sanitização com escape de HTML em todas as renderizações dinâmicas (tabelas, badges de status e popup do Gantt), uso de `textContent` em elementos críticos e validação numérica de IDs e percentuais.
+* **Prevenção contra Mass Assignment e Validação de Dados:** entrada de dados isolada em DTOs (`Java Records`) sem exposição do campo `id`, validados no servidor com `@Valid`, limites de tamanho/faixa, lista fechada de status e consistência entre datas de início e fim.
+* **Integridade de Regras de Negócio:** validação da existência de entidades relacionadas antes da persistência e travas contra auto-dependência, dependência entre projetos distintos e ciclos de dependência entre tarefas.
+* **Prevenção contra SQL Injection:** consultas executadas via Spring Data JPA (*Prepared Statements*).
+* **Cabeçalhos de Segurança HTTP:** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` e `Content-Security-Policy (CSP)`.
+* **Tratamento Global de Erros:** `GlobalExceptionHandler` centralizado retornando respostas JSON padronizadas (`400`, `409`, `500`), sem expor *stack traces* ou detalhes internos do banco de dados.
+
+---
+
+## Estrutura do Projeto
+
+```text
+src/main/
+├── java/com/sgp/api/
+│   ├── ApiApplication.java          # Classe principal do Spring Boot
+│   ├── controller/                  # Endpoints REST (Empresa, Projeto, Tarefa)
+│   ├── dto/                         # Records de entrada com Bean Validation
+│   ├── exception/                   # GlobalExceptionHandler
+│   ├── model/                       # Entidades JPA
+│   ├── repository/                  # Interfaces Spring Data JPA
+│   └── security/                    # SecurityConfig (Spring Security)
+└── resources/
+    ├── application.properties.example
+    └── static/
+        ├── index.html               # Interface principal (Dashboard, CRUDs e Workspace)
+        ├── login.html               # Tela de autenticação
+        ├── css/                     # Estilos globais, formulários e tabelas
+        └── js/                      # Navegação (app.js) e integração segura com a API (api.js)
+
+```
+
+---
+
+## Endpoints da API
+
+Todas as rotas abaixo exigem sessão autenticada (exceto `/login`):
+
+| Recurso | Método | Rota | Descrição |
+| --- | --- | --- | --- |
+| **Autenticação** | `POST` | `/login` | Autentica o usuário e inicia a sessão |
+| **Autenticação** | `POST` | `/logout` | Invalida a sessão e limpa os cookies |
+| **Empresas** | `GET` / `POST` | `/empresas` | Lista todas ou cadastra nova empresa |
+| **Empresas** | `GET` / `PUT` / `DELETE` | `/empresas/{id}` | Busca, atualiza ou exclui uma empresa |
+| **Projetos** | `GET` / `POST` | `/projetos` | Lista todos ou cadastra novo projeto |
+| **Projetos** | `GET` / `PUT` / `DELETE` | `/projetos/{id}` | Busca, atualiza ou exclui um projeto |
+| **Tarefas** | `GET` / `POST` | `/tarefas` | Lista todas ou cadastra nova tarefa |
+| **Tarefas** | `GET` | `/tarefas/projeto/{idProjeto}` | Lista tarefas de um projeto (alimenta o Gantt) |
+| **Tarefas** | `GET` / `PUT` / `DELETE` | `/tarefas/{id}` | Busca, atualiza ou exclui uma tarefa |
+
+---
+
+## Como Executar Localmente
+
+### Pré-requisitos
+
+* **Java JDK 17** ou superior
+* **Apache Maven**
+* **PostgreSQL** em execução
+
+### Passo a passo
+
+1. **Clone o repositório:**
+```bash
+git clone [https://github.com/GabrielVieiraGG/sgp.git](https://github.com/GabrielVieiraGG/sgp.git)
+cd sgp
+
+```
+
+
+2. **Crie o banco de dados no PostgreSQL:**
+```sql
+CREATE DATABASE sgp;
+
+```
+
+
+3. **Configure o arquivo de ambiente:**
+Copie o arquivo `src/main/resources/application.properties.example` para `src/main/resources/application.properties` e preencha com as suas credenciais locais:
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/sgp
+spring.datasource.username=SEU_USUARIO_POSTGRES
+spring.datasource.password=SUA_SENHA_POSTGRES
+
+server.error.include-stacktrace=never
+server.error.include-message=never
+server.servlet.session.cookie.http-only=true
+server.servlet.session.cookie.same-site=strict
+
+sgp.security.username=${SGP_USER:admin}
+sgp.security.password=${SGP_PASSWORD:SuaSenhaForteAqui123!}
+
+```
+
+
+> **Atenção:** Em ambiente de produção com HTTPS, adicione também `server.servlet.session.cookie.secure=true` e forneça `SGP_USER` e `SGP_PASSWORD` exclusivamente via variáveis de ambiente.
+
+
+4. **Execute a aplicação:**
+* **Pelo terminal (Maven):**
+```bash
+mvn spring-boot:run
+
+```
+
+
+* **Pelo IntelliJ IDEA:** recarregue o `pom.xml` e execute a classe `com.sgp.api.ApiApplication`.
+
+
+5. **Acesse no navegador:**
+Abra `http://localhost:8080`. Você será redirecionado automaticamente para `/login.html`. Entre com o usuário e a senha configurados no passo 3.
+
+```
+
+```
