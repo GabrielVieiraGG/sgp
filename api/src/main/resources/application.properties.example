@@ -1,0 +1,11 @@
+spring.datasource.url=jdbc:postgresql://localhost:5432/nome_do_banco
+spring.datasource.username=
+spring.datasource.password=
+
+server.error.include-stacktrace=never
+server.error.include-message=never
+server.servlet.session.cookie.http-only=true
+server.servlet.session.cookie.same-site=strict
+
+sgp.security.username=${SGP_USER:}
+sgp.security.password=${SGP_PASSWORD:}

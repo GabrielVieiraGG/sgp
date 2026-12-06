@@ -1,0 +1,174 @@
+/* Container do formulário com visual de "Cartão" */
+.card-formulario {
+    background-color: #ffffff;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    margin-top: 20px;
+}
+
+/* Organização em colunas usando Flexbox */
+.linha-form {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap; /* A regra de ouro: permite que os campos desçam para a linha de baixo se faltar espaço */
+}
+
+/* Grupos de Input */
+.grupo-input {
+    display: flex;
+    flex-direction: column;
+    /* flex: grow shrink min-width */
+    flex: 1 1 200px; /* Os campos vão dividir o espaço, mas nunca ficarão menores que 200px. Se a tela encolher, eles quebram a linha. */
+}
+
+/* Classes para controlar larguras diferentes */
+.grupo-input.vazado { flex: 1; }
+.grupo-input.preenchido { flex: 2; }
+
+.grupo-input label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #4a5568;
+    margin-bottom: 6px;
+}
+
+/* Estilo unificado para inputs, selects e textareas */
+.grupo-input input,
+.grupo-input select,
+.grupo-input textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #2d3748;
+    box-sizing: border-box; /* Impede que o padding 'estoure' a largura do flexbox */
+    background-color: #f7fafc;
+    transition: border-color 0.2s;
+}
+
+/* Foco ao clicar nos campos */
+.grupo-input input:focus,
+.grupo-input select:focus,
+.grupo-input textarea:focus {
+    border-color: #3182ce;
+    outline: none;
+    background-color: #ffffff;
+}
+
+/* Regra específica para caixas de texto */
+.grupo-input textarea {
+    resize: vertical; /* Impede o usuário de esticar o campo para os lados e quebrar a tela */
+    min-height: 60px;
+}
+
+/* Botões do Formulário */
+.acoes-form {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+button {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+    border: none;
+}
+
+.btn-primario {
+    background-color: #3182ce;
+    color: white;
+}
+
+.btn-primario:hover {
+    background-color: #2b6cb0;
+}
+
+.btn-secundario {
+    background-color: #edf2f7;
+    color: #4a5568;
+}
+
+.btn-secundario:hover {
+    background-color: #e2e8f0;
+}
+
+.btn-alerta {
+    background-color: #718096;
+    color: white;
+}
+
+.btn-alerta:hover {
+    background-color: #4a5568;
+}
+
+/* Fundo escuro do Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+/* O cartão do Modal */
+.modal-content {
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 8px;
+    width: 100%;
+    max-width: 600px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* Cores Customizadas para o Gráfico de Gantt */
+.bar-concluida .bar { fill: #48bb78 !important; }
+.bar-concluida .bar-progress { fill: #2f855a !important; }
+
+.bar-andamento .bar { fill: #4299e1 !important; }
+.bar-andamento .bar-progress { fill: #2b6cb0 !important; }
+
+.bar-bloqueada .bar { fill: #f56565 !important; }
+.bar-bloqueada .bar-progress { fill: #c53030 !important; }
+
+.bar-fazer .bar { fill: #a0aec0 !important; }
+.bar-fazer .bar-progress { fill: #718096 !important; }
+
+/* Deixa o texto dentro da barra mais nítido */
+.gantt .bar-label { fill: #ffffff !important; font-weight: bold; }
+
+/* Bloqueia a edição visual no Frappe Gantt */
+.gantt .handle-group {
+    display: none !important; /* Esconde as bolinhas de redimensionamento */
+}
+
+.gantt .bar-wrapper {
+    cursor: default !important; /* Tira o cursor de arrastar (mãozinha) */
+}
+
+.gantt .bar-progress {
+    cursor: default !important; /* Tira o cursor da barra de progresso */
+}
+
+/* Efeito de foco nas linhas clicáveis do Dashboard */
+.linha-clicavel-dash:hover {
+    background-color: #edf2f7; /* Um fundo cinza bem clarinho */
+    transition: background-color 0.2s ease;
+}
